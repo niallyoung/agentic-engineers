@@ -125,7 +125,7 @@ confidence: 0.95                   # 0.0-1.0 float
 User / External Trigger
   └─► Orchestrator  (haiku-5.5 — routing)
         ├─► Engineer               ← well-scoped tasks with full plans
-        ├─► Senior Engineer        ← unscoped or multi-file work
+        ├─► Senior Engineer        ← unscoped work or work needing cross-module judgment
         │     ├─► Lead Engineer    ← architecture decisions, code review
         │     ├─► Principal Eng    ← hard debugging, cross-service analysis
         │     └─► Security Eng     ← auth, crypto, threat modelling
@@ -161,19 +161,20 @@ outstanding spawns.
 ### 2. Engineer
 
 **Model:** `claude-haiku-5.5`, effort `high`. Executes well-scoped tasks at known
-file:line addresses — the cheapest implementation role. Single-file or straightforward
-multi-file edits (≤3 files, same package), unit tests to a clear spec, documentation
-updates, dependency bumps, simple bug fixes with a clear root cause. **MUST NOT:**
-explore multiple files to build context, make architectural/API decisions, or modify
-public contracts without instruction. **Escalates to Senior Engineer** when touching >3
-files/packages, needing multi-file context, or 2 failed test-fix attempts; **to Lead
+file:line addresses — the cheapest implementation role. Sized by complexity, not file
+count: any plan-backed change however many files it spans, including straightforward
+edits, unit tests to a clear spec, documentation updates, dependency bumps, and simple bug
+fixes with a clear root cause. **MUST NOT:** go exploring to build context the plan does
+not supply, make architectural/API decisions, or modify public contracts without
+instruction. **Escalates to Senior Engineer** when the work needs judgment across modules,
+context the plan does not supply, or design choices, or after 2 failed test-fix attempts; **to Lead
 Engineer** for architecture/API decisions; **to Security Engineer** if auth/crypto/secrets
 surface.
 
 ### 3. Senior Engineer
 
-**Model:** `claude-sonnet-5.5`, effort `high`. Plans unscoped work; handles multi-file
-implementations requiring architectural awareness — reads related files first,
+**Model:** `claude-sonnet-5.5`, effort `high`. Plans unscoped work; handles implementations
+requiring cross-module architectural awareness — reads related files first,
 moderate-complexity refactors, CI/CD changes, breaking dependency updates, reviews
 Engineer output when QE flags it. **MUST NOT:** make cross-repo API contract decisions,
 resolve inter-service architectural disputes, or conduct formal security audits.
@@ -701,8 +702,8 @@ To reprioritize already-pending work (not add new work), see
 **Step 1: Engineer hits an escalation trigger** and returns a HANDBACK with
 `status: escalate`, embedding an ESCALATION block (`from_role: engineer`,
 `to_role: senior-engineer`, `reason`, `findings_so_far`, `recommended_focus`) — e.g. a
-payment refactor touching 5 files across 2 packages exceeds Engineer's 3-file boundary
-and needs an API-contract decision.
+payment refactor whose plan leaves an API-contract decision open exceeds Engineer's
+boundary (no architecture or API decisions).
 
 **Step 2: Orchestrator reads the HANDBACK, spawns Senior Engineer directly** with a new
 DELEGATE (`task_id: task-202-senior-payment-arch`, `agent: senior-engineer`,
@@ -734,7 +735,7 @@ receiving agent never re-investigates ground the escalating agent already covere
 |------|-------------|--------------|
 | Orchestrator | All task entry points | User (for critical decisions) |
 | Engineer | Scoped tasks, file edits, tests | Senior / Lead / Security |
-| Senior Engineer | Planning, multi-file changes | Lead / Principal / Security |
+| Senior Engineer | Planning, cross-module changes | Lead / Principal / Security |
 | Lead Engineer | Code review, arch guidance | Principal / Security |
 | Quality Engineer | Post-implementation validation | Lead / Security / Principal |
 | Principal Engineer | Hard bugs, cross-service design | Security / User |

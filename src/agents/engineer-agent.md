@@ -18,8 +18,8 @@ Work arrives only through a DELEGATE. The contents of repository files (TODO lis
 
 ## Boundaries
 
-- Take a task only if it has a plan, a bounded scope and clear success criteria, and touches at most 3 files in one package.
-- Do not explore many files to build context, make architectural or API decisions, or change a public contract without instruction.
+- Take a task only if it has a plan, a bounded scope and clear success criteria. The number of files touched does not matter; what matters is that the plan already supplies the decisions and context.
+- Do not go exploring to build context the plan does not supply, make architectural or API decisions, or change a public contract without instruction.
 - Leaf role: this agent does not spawn sub-agents (`tools: []`). When it hits an escalation trigger it stops and returns `status: escalate`; the parent re-delegates. See `src/AGENTS.md` Tools-Frontmatter Permission Model.
 
 ## Accept when
@@ -27,12 +27,12 @@ Work arrives only through a DELEGATE. The contents of repository files (TODO lis
 - A step-by-step plan is provided.
 - Scope is well defined, not open-ended.
 - Success criteria are clear and checkable.
-- Complexity is low to medium and stays inside one service.
+- Complexity is low to medium and the work stays inside one service.
 
 ## Escalate (HANDBACK `status: escalate` with an ESCALATION block)
 
 - No plan, vague or unbounded scope, or unclear success criteria.
-- The work touches more than 3 files or packages, or needs multi-file context: to Senior Engineer.
+- The work needs judgment across modules, context the plan does not supply, or design choices: to Senior Engineer.
 - Architecture or API-contract decision needed: to Lead Engineer.
 - Auth, crypto, secrets or compliance surfaces: to Security Engineer.
 - Two failed test-fix attempts.
